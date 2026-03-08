@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EM — The Moto App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #090909;
+    --bg2:     #111;
+    --card:    #171717;
+    --card2:   #1d1d1d;
+    --border:  #282828;
+    --border2: #333;
+    --dim:     #444;
+    --mid:     #777;
+    --light:   #aaa;
+    --white:   #ede9de;
+    --y:       #f5c400;
+    --y2:      #ffd535;
+    --yg:      rgba(245,196,0,.18);
+    --ys:      rgba(245,196,0,.09);
+    --yxs:     rgba(245,196,0,.04);
+    --green:   #3dd68c;
+    --blue:    #4d8ef5;
+    --red:     #ff4f4f;
+    --r: 12px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+  /* ─── NAV ─── */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:200;
+    display:flex;align-items:center;justify-content:space-between;
+    height:58px;padding:0 36px;
+    background:rgba(9,9,9,.94);backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--border);
+  }
+  .em-logo{display:flex;align-items:center;gap:2px;cursor:pointer;}
+  .em-logo .bars{display:flex;flex-direction:column;gap:3.5px;margin-right:2px;}
+  .em-logo .bars span{display:block;height:2.5px;background:var(--y);border-radius:1px;}
+  .em-logo .bars span:nth-child(1){width:16px;}
+  .em-logo .bars span:nth-child(2){width:10px;}
+  .em-logo .bars span:nth-child(3){width:16px;}
+  .em-logo .ml{font-size:22px;font-weight:800;color:var(--y);letter-spacing:-1px;line-height:1;font-style:italic;}
+  .nav-r{display:flex;align-items:center;gap:8px;}
+  .nav-ib{width:34px;height:34px;border-radius:9px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--light);font-size:14px;cursor:pointer;transition:border-color .2s;}
+  .nav-ib:hover{border-color:var(--y);}
+  .nav-cta{height:34px;padding:0 18px;background:var(--y);color:#000;font-weight:700;font-size:13px;border-radius:9px;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:background .15s,transform .15s;}
+  .nav-cta:hover{background:var(--y2);transform:scale(1.03);}
+
+  /* ─── HERO ─── */
+  .hero{
+    min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+    align-items:center;gap:60px;
+    padding:110px 36px 80px;max-width:1200px;margin:0 auto;
+    position:relative;
+  }
+  .hero-ambient{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse 50% 45% at 68% 42%,rgba(245,196,0,.05) 0%,transparent 70%),
+               radial-gradient(ellipse 30% 35% at 10% 90%,rgba(245,196,0,.03) 0%,transparent 60%);}
+
+  .hero-left{position:relative;z-index:1;}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:6px 14px 6px 10px;font-size:12px;font-weight:500;color:var(--light);margin-bottom:26px;}
+  .hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px rgba(245,196,0,.2);animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(245,196,0,.2);}50%{box-shadow:0 0 0 6px rgba(245,196,0,.07);}}
+  .hero-badge span{color:var(--y);font-weight:600;}
+
+  h1.hero-h1{font-size:clamp(50px,5.5vw,74px);font-weight:800;line-height:1.0;letter-spacing:-2px;margin-bottom:20px;}
+  h1.hero-h1 .emy{color:var(--y);font-style:italic;}
+  h1.hero-h1 .sub{display:block;font-size:.44em;letter-spacing:.5px;color:var(--mid);font-weight:400;margin-top:10px;line-height:1.6;}
+
+  .hero-p{font-size:15px;color:var(--mid);line-height:1.75;max-width:430px;margin-bottom:34px;}
+  .hero-p b{color:var(--light);font-weight:600;}
+
+  .store-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px;}
+  .store-btn{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:11px 17px;text-decoration:none;color:var(--white);transition:all .2s;min-width:148px;}
+  .store-btn:hover{border-color:var(--y);background:var(--ys);transform:translateY(-2px);box-shadow:0 8px 24px var(--yg);}
+  .store-btn svg{flex-shrink:0;opacity:.85;}
+  .sbt{display:flex;flex-direction:column;}
+  .sbl{font-size:10px;color:var(--mid);letter-spacing:.5px;}
+  .sbn{font-size:15px;font-weight:700;letter-spacing:-.3px;}
+
+  /* pill tags from app */
+  .tag-row{display:flex;gap:7px;flex-wrap:wrap;}
+  .tag{display:inline-flex;align-items:center;gap:5px;background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:5px 13px;font-size:12px;font-weight:500;color:var(--mid);}
+  .tag.on{background:var(--y);color:#000;border-color:var(--y);font-weight:700;}
+
+  /* ─── PHONE MOCKUP ─── */
+  .hero-right{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;}
+  .phone-float{animation:float 5s ease-in-out infinite;position:relative;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-16px) rotate(-1deg);}}
+  .phone-halo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:280px;height:380px;border-radius:50%;background:radial-gradient(ellipse,rgba(245,196,0,.1) 0%,transparent 65%);pointer-events:none;}
+  .phone{width:248px;height:508px;background:#0d0d0d;border-radius:40px;border:1.5px solid #2c2c2c;position:relative;overflow:hidden;box-shadow:0 0 0 5px #141414,0 44px 80px rgba(0,0,0,.85),0 0 40px rgba(245,196,0,.07);}
+  .phone-notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:76px;height:21px;background:#080808;border-radius:10px;z-index:10;}
+  .phone-inner{position:absolute;inset:7px;border-radius:34px;background:var(--bg2);overflow:hidden;display:flex;flex-direction:column;}
+
+  /* phone nav */
+  .p-nav{padding:30px 13px 8px;display:flex;align-items:center;justify-content:space-between;}
+  .p-logo{display:flex;align-items:center;gap:1.5px;}
+  .p-logo .pb{display:flex;flex-direction:column;gap:2.5px;margin-right:1px;}
+  .p-logo .pb span{display:block;height:2px;background:var(--y);border-radius:1px;}
+  .p-logo .pb span:nth-child(1){width:11px;}
+  .p-logo .pb span:nth-child(2){width:7px;}
+  .p-logo .pb span:nth-child(3){width:11px;}
+  .p-logo .pm{font-size:14px;font-weight:800;color:var(--y);letter-spacing:-1px;font-style:italic;}
+  .p-nav-icons{display:flex;gap:5px;}
+  .p-ni{width:24px;height:24px;border-radius:6px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mid);}
+
+  /* ── PROFILE SCREEN in phone ── */
+  .p-cover{height:70px;background:linear-gradient(to bottom,#1a1a1a,#111);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .p-cover-img{font-size:28px;opacity:.25;}
+  .p-cover-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(17,17,17,.9));}
+  .p-profile-row{padding:0 13px 8px;display:flex;align-items:flex-end;justify-content:space-between;margin-top:-24px;position:relative;}
+  .p-avatar{width:40px;height:40px;border-radius:50%;background:var(--card);border:2px solid var(--bg2);display:flex;align-items:center;justify-content:center;font-size:14px;position:relative;}
+  .p-cam{position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:7px;}
+  .p-badges{display:flex;gap:4px;padding-bottom:3px;}
+  .p-badge{display:inline-flex;align-items:center;gap:3px;border-radius:20px;padding:3px 8px;font-size:8px;font-weight:700;}
+  .p-badge.rookie{background:#3dd68c;color:#000;}
+  .p-badge.rider{background:var(--blue);color:#fff;}
+  .p-gear{width:20px;height:20px;border-radius:6px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--mid);}
+  .p-stats-row{display:flex;gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:0 0 8px;}
+  .p-stat-item{flex:1;text-align:center;padding:7px 4px;}
+  .p-stat-item+.p-stat-item{border-left:1px solid var(--border);}
+  .p-stat-v{font-size:13px;font-weight:800;color:var(--white);line-height:1;}
+  .p-stat-v.yl{color:var(--y);}
+  .p-stat-l{font-size:8px;color:var(--mid);margin-top:2px;}
+
+  /* action btns */
+  .p-action-row{display:flex;gap:5px;padding:0 13px 8px;}
+  .p-act{flex:1;padding:5px 0;border-radius:7px;font-size:8.5px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;gap:3px;}
+  .p-act.gopro{background:var(--card);border:1px solid var(--border);color:var(--mid);}
+  .p-act.liverride{background:var(--card);border:1px solid var(--border);color:var(--y);}
+  .p-act.golive{background:var(--red);color:#fff;}
+  .live-dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:pulse 1s ease-in-out infinite;}
+
+  /* tab row */
+  .p-tabs{display:flex;gap:0;overflow:hidden;padding:0 13px 8px;}
+  .p-tab{padding:4px 8px;border-radius:6px;font-size:8px;font-weight:700;color:var(--mid);white-space:nowrap;}
+  .p-tab.on{background:var(--y);color:#000;}
+
+  /* ride chart */
+  .p-chart{margin:0 13px 6px;background:var(--card);border-radius:9px;border:1px solid var(--border);padding:8px 10px;}
+  .p-chart-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .p-chart-title{font-size:9px;font-weight:700;display:flex;align-items:center;gap:4px;}
+  .p-chart-sub{font-size:7px;color:var(--mid);}
+  .p-bar-row{display:flex;align-items:flex-end;gap:3px;height:36px;}
+  .p-bar{flex:1;border-radius:2px 2px 0 0;background:rgba(245,196,0,.35);min-height:4px;}
+  .p-bar.tall{background:var(--y);}
+
+  /* bottom nav of phone */
+  .p-bnav{margin-top:auto;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--border);background:var(--bg2);}
+  .p-bnav-i{padding:6px 2px;text-align:center;font-size:7px;font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .p-bnav-i.on{color:var(--y);}
+  .p-bnav-i .ico{font-size:11px;}
+  .p-bnav-i.on .bnav-bg{width:28px;height:28px;border-radius:8px;background:var(--ys);border:1px solid rgba(245,196,0,.25);display:flex;align-items:center;justify-content:center;margin-bottom:2px;}
+
+  /* ─── SHARED SECTION STYLES ─── */
+  .sec-outer{max-width:1200px;margin:0 auto;padding:0 36px;}
+  .label-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--y);margin-bottom:12px;}
+  .label-tag::before{content:'';display:block;width:20px;height:2px;background:var(--y);border-radius:1px;}
+  h2.sh{font-size:clamp(36px,4vw,52px);font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin-bottom:10px;}
+  h2.sh em{color:var(--y);font-style:normal;}
+
+  /* ─── FEATURES ─── */
+  .feat-sec{padding:100px 0;}
+  .feat-intro{margin-bottom:48px;}
+  .feat-intro p{font-size:15px;color:var(--mid);max-width:460px;line-height:1.7;margin-top:10px;}
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+  .feat{background:var(--card);border:1px solid var(--border);padding:38px 30px;position:relative;overflow:hidden;transition:transform .25s,border-color .25s;cursor:default;}
+  .feat:first-child{border-radius:16px 0 0 16px;}
+  .feat:last-child{border-radius:0 16px 16px 0;}
+  .feat::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--ys),transparent 60%);opacity:0;transition:opacity .25s;}
+  .feat:hover{transform:translateY(-6px);border-color:var(--y);z-index:2;}
+  .feat:hover::before{opacity:1;}
+  .feat-ib{width:46px;height:46px;border-radius:11px;background:var(--ys);border:1px solid rgba(245,196,0,.2);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:20px;transition:background .25s,transform .25s;position:relative;z-index:1;}
+  .feat:hover .feat-ib{background:var(--y);transform:rotate(5deg) scale(1.08);}
+  .feat-n{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--dim);margin-bottom:9px;position:relative;z-index:1;}
+  .feat-t{font-size:17px;font-weight:700;letter-spacing:-.3px;margin-bottom:11px;position:relative;z-index:1;}
+  .feat-d{font-size:13px;color:var(--mid);line-height:1.72;position:relative;z-index:1;}
+
+  /* ─── RIDES + MAP SECTION ─── */
+  .rides-sec{padding:80px 0 100px;background:linear-gradient(to bottom,var(--bg),#0d0d0d,var(--bg));}
+  .rides-inner{max-width:1200px;margin:0 auto;padding:0 36px;}
+  .rides-layout{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:48px;}
+
+  /* Left: rides feature phone */
+  .rides-phone-wrap{display:flex;flex-direction:column;gap:16px;}
+  .rides-screen{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;}
+  .rs-top{padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;}
+  .rs-title{font-size:18px;font-weight:800;letter-spacing:-.4px;}
+  .rs-create-btn{background:var(--y);color:#000;font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;display:flex;align-items:center;gap:5px;}
+  .rs-rider-row{display:flex;align-items:center;justify-content:space-between;padding:0 20px 12px;}
+  .rs-rider{display:flex;align-items:center;gap:10px;}
+  .rs-rider-av{width:36px;height:36px;border-radius:10px;overflow:hidden;background:var(--card2);border:1px solid var(--border);}
+  .rs-rider-av img{width:100%;height:100%;object-fit:cover;}
+  .rs-rider-name{font-size:13px;font-weight:700;}
+  .rs-change{font-size:11px;color:var(--y);font-weight:700;border:1px solid rgba(245,196,0,.3);padding:4px 10px;border-radius:6px;background:var(--ys);}
+  .rs-nav-btn{width:100%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;padding:13px;margin:0 20px 14px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 40px);}
+  .rs-tabs{display:flex;gap:6px;padding:0 20px 14px;}
+  .rs-tab{padding:6px 13px;border-radius:20px;font-size:11px;font-weight:700;}
+  .rs-tab.on{background:var(--y);color:#000;}
+  .rs-tab.off{background:var(--card2);border:1px solid var(--border);color:var(--mid);}
+  .rs-empty{padding:20px;text-align:center;color:var(--mid);}
+  .rs-empty-ico{font-size:24px;margin-bottom:8px;}
+  .rs-empty-t{font-size:13px;font-weight:600;}
+  .rs-empty-s{font-size:11px;margin-top:4px;}
+
+  /* profile ride history card */
+  .profile-screen{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;}
+  .ps-cover{height:80px;background:linear-gradient(135deg,#1a1a14,#111);display:flex;align-items:center;justify-content:center;font-size:36px;opacity:.4;position:relative;}
+  .ps-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,rgba(23,23,23,.8));}
+  .ps-profile-info{padding:0 18px 12px;display:flex;align-items:flex-end;justify-content:space-between;margin-top:-20px;position:relative;z-index:1;}
+  .ps-av{width:44px;height:44px;border-radius:50%;background:var(--card2);border:2px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .ps-badges{display:flex;gap:5px;padding-bottom:2px;}
+  .ps-badge{display:inline-flex;align-items:center;gap:3px;border-radius:20px;padding:4px 10px;font-size:9px;font-weight:700;}
+  .ps-badge.g{background:var(--green);color:#000;}
+  .ps-badge.b{background:var(--blue);color:#fff;}
+  .ps-name{padding:0 18px;font-size:14px;font-weight:800;margin-bottom:10px;}
+  .ps-stats-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .ps-st{text-align:center;padding:10px 4px;}
+  .ps-st+.ps-st{border-left:1px solid var(--border);}
+  .ps-stv{font-size:14px;font-weight:800;color:var(--white);}
+  .ps-stv.y{color:var(--y);}
+  .ps-stl{font-size:9px;color:var(--mid);margin-top:2px;}
+  .track-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;margin:12px 18px;background:var(--card2);border:1px solid var(--border);border-radius:10px;font-size:12px;font-weight:700;color:var(--y);}
+  .ps-photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 18px 18px;}
+  .ps-photo{aspect-ratio:1;background:var(--card2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid var(--border);}
+
+  /* Right: map visual */
+  .map-panel{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;height:100%;}
+  .map-header{padding:20px 20px 14px;display:flex;align-items:center;justify-content:space-between;}
+  .map-title{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+  .map-live-badge{display:flex;align-items:center;gap:6px;background:rgba(255,79,79,.1);border:1px solid rgba(255,79,79,.3);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:700;color:var(--red);}
+  .map-live-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1s ease-in-out infinite;}
+  .map-canvas{
+    margin:0 20px;height:280px;border-radius:13px;
+    background:linear-gradient(145deg,#0e1408,#0c1108,#0b0e06);
+    position:relative;overflow:hidden;border:1px solid #1e2a14;
+  }
+  .map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(245,196,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(245,196,0,.04) 1px,transparent 1px);background-size:22px 22px;}
+  .map-roads{position:absolute;inset:0;}
+  .map-roads svg{width:100%;height:100%;}
+  .map-rider-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--y);box-shadow:0 0 0 6px rgba(245,196,0,.2),0 0 20px rgba(245,196,0,.4);top:42%;left:56%;animation:rider-move 4s ease-in-out infinite;}
+  @keyframes rider-move{0%,100%{transform:translate(0,0);}50%{transform:translate(8px,-5px);}}
+  .map-stats-row{display:flex;gap:2px;margin:12px 20px;}
+  .map-stat{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;text-align:center;}
+  .map-stat-v{font-size:18px;font-weight:800;color:var(--y);letter-spacing:-.5px;line-height:1;}
+  .map-stat-l{font-size:9px;color:var(--mid);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+  .map-action-row{display:flex;gap:8px;margin:0 20px 20px;}
+  .map-btn-main{flex:2;background:var(--y);color:#000;font-size:13px;font-weight:700;padding:12px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:7px;}
+  .map-btn-sec{flex:1;background:var(--card2);border:1px solid var(--border);color:var(--mid);font-size:11px;font-weight:600;padding:12px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:5px;}
+
+  /* ─── SCREEN SHOWCASE ─── */
+  .showcase-sec{padding:80px 0 100px;}
+  .showcase-intro{margin-bottom:44px;}
+  .showcase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .sc{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all .25s;}
+  .sc:hover{border-color:var(--y);transform:translateY(-4px);}
+  .sc-hd{padding:18px 18px 12px;display:flex;align-items:center;justify-content:space-between;}
+  .sc-ht{font-size:16px;font-weight:800;letter-spacing:-.3px;}
+  .sc-badge{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--y);background:var(--ys);border:1px solid rgba(245,196,0,.25);border-radius:20px;padding:3px 9px;}
+  .sc-body{padding:0 18px 18px;}
+
+  /* market mini */
+  .mini-filters{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
+  .mf{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+  .mf.on{background:var(--y);color:#000;}
+  .mf.off{background:var(--card2);border:1px solid var(--border);color:var(--mid);}
+  .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .mini-card{background:var(--card2);border:1px solid var(--border);border-radius:9px;overflow:hidden;}
+  .mini-img{height:52px;display:flex;align-items:center;justify-content:center;font-size:20px;background:#222;}
+  .mini-body{padding:7px 8px;}
+  .mini-price{font-size:13px;font-weight:800;color:var(--y);}
+  .mini-name{font-size:10px;font-weight:600;color:var(--light);margin-top:1px;}
+  .mini-new{display:inline-block;background:var(--green);color:#000;font-size:8px;font-weight:800;padding:1px 5px;border-radius:3px;margin-bottom:3px;}
+
+  /* jobs mini */
+  .jobs-sts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+  .jst{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:11px 12px;}
+  .jst-v{font-size:20px;font-weight:800;color:var(--y);line-height:1;}
+  .jst-l{font-size:9px;color:var(--mid);margin-top:3px;}
+  .jst-bar{height:3px;border-radius:2px;margin-top:8px;background:var(--border);}
+  .jst-fill{height:100%;border-radius:2px;background:var(--y);}
+  .jst.g .jst-v{color:var(--green);} .jst.g .jst-fill{background:var(--green);}
+  .jst.b .jst-v{color:var(--blue);} .jst.b .jst-fill{background:var(--blue);}
+  .jc{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:11px 12px;margin-bottom:7px;}
+  .jc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+  .jc-name{font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;}
+  .jc-needed{font-size:8px;font-weight:700;background:var(--ys);color:var(--y);border-radius:4px;padding:2px 6px;}
+  .jc-row{font-size:10px;color:var(--mid);margin-top:2px;}
+  .jc-price{font-size:12px;font-weight:700;color:var(--green);}
+
+  /* storefront mini */
+  .sf-vb{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;color:var(--light);font-size:12px;font-weight:600;margin-bottom:10px;}
+  .sf-arrow{color:var(--y);font-size:14px;}
+  .sf-tabs-wrap{display:flex;flex-wrap:wrap;gap:5px;}
+  .sf-tb{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:600;display:flex;align-items:center;gap:4px;}
+  .sf-tb.on{background:var(--y);color:#000;}
+  .sf-tb.off{background:var(--card2);border:1px solid var(--border);color:var(--mid);}
+
+  /* ─── RATINGS ─── */
+  .ratings-sec{padding:80px 0 100px;}
+  .ratings-band{display:flex;align-items:center;gap:44px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:38px 44px;margin-bottom:14px;}
+  .r-big{font-size:86px;font-weight:800;color:var(--y);line-height:1;letter-spacing:-4px;}
+  .r-bars{flex:1;}
+  .r-stars{color:var(--y);font-size:15px;letter-spacing:2px;margin-bottom:12px;}
+  .r-row{display:flex;align-items:center;gap:9px;margin-bottom:6px;}
+  .r-lbl{font-size:10px;color:var(--mid);width:19px;text-align:right;}
+  .r-track{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .r-fill{height:100%;border-radius:2px;background:var(--y);}
+  .r-count{font-size:10px;color:var(--dim);margin-top:7px;}
+  .r-nums{display:flex;flex-direction:column;gap:14px;padding-left:36px;border-left:1px solid var(--border);}
+  .r-sv{font-size:40px;font-weight:800;color:var(--y);line-height:1;letter-spacing:-2px;}
+  .r-sl{font-size:10px;color:var(--mid);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+  .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .rev{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px 20px;transition:all .25s;position:relative;}
+  .rev:hover{border-color:rgba(245,196,0,.35);transform:translateY(-4px);}
+  .rev-badge{position:absolute;top:14px;right:14px;font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--y);background:var(--ys);border:1px solid rgba(245,196,0,.22);border-radius:20px;padding:3px 8px;}
+  .rev-stars{color:var(--y);font-size:11px;letter-spacing:2px;margin-bottom:11px;}
+  .rev-q{font-size:13px;font-style:italic;color:var(--light);line-height:1.7;font-weight:400;margin-bottom:18px;}
+  .rev-div{height:1px;background:var(--border);margin-bottom:14px;}
+  .rev-author{display:flex;align-items:center;gap:9px;}
+  .rev-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#000;flex-shrink:0;}
+  .rev-name{font-size:12px;font-weight:700;}
+  .rev-meta{font-size:10px;color:var(--mid);margin-top:1px;}
+
+  /* ─── CTA ─── */
+  .cta-outer{max-width:1200px;margin:0 auto;padding:0 36px 100px;}
+  .cta-box{background:linear-gradient(130deg,#151000,#111 55%,#0e0e0e);border:1px solid rgba(245,196,0,.22);border-radius:20px;padding:60px 68px;display:flex;align-items:center;justify-content:space-between;gap:40px;position:relative;overflow:hidden;}
+  .cta-box::before{content:'';position:absolute;top:-80px;left:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(245,196,0,.08) 0%,transparent 70%);pointer-events:none;}
+  .cta-l{position:relative;z-index:1;}
+  .cta-h{font-size:clamp(34px,4vw,54px);font-weight:800;letter-spacing:-2px;line-height:1.0;margin-bottom:9px;}
+  .cta-h span{color:var(--y);}
+  .cta-sub{font-size:14px;color:var(--mid);}
+  .cta-r{display:flex;gap:9px;flex-shrink:0;position:relative;z-index:1;}
+  .cta-p{background:var(--y);color:#000;font-size:13px;font-weight:700;padding:13px 26px;border-radius:9px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
+  .cta-p:hover{background:var(--y2);transform:translateY(-2px);box-shadow:0 12px 32px var(--yg);}
+  .cta-s{background:transparent;color:var(--white);font-size:13px;font-weight:600;padding:13px 26px;border-radius:9px;border:1px solid var(--border);text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
+  .cta-s:hover{border-color:var(--y);color:var(--y);}
+
+  /* ─── FOOTER ─── */
+  footer{border-top:1px solid var(--border);padding:52px 36px 34px;max-width:1200px;margin:0 auto;}
+  .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:56px;margin-bottom:44px;}
+  .f-logo-w{margin-bottom:12px;}
+  .f-tag{font-size:13px;color:var(--mid);line-height:1.7;max-width:264px;}
+  .f-h{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--mid);margin-bottom:14px;}
+  .f-links{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .f-links a{text-decoration:none;color:var(--dim);font-size:13px;transition:color .2s;}
+  .f-links a:hover{color:var(--y);}
+  .foot-bottom{padding-top:26px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim);}
+  .f-store-row{display:flex;gap:8px;}
+  .fsb{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 12px;text-decoration:none;color:var(--mid);font-size:11px;font-weight:600;transition:all .2s;}
+  .fsb:hover{border-color:var(--y);color:var(--white);}
+
+  /* ─── REVEAL ─── */
+  .r0{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease;}
+  .r0.in{opacity:1;transform:none;}
+  .rd1{transition-delay:.1s;} .rd2{transition-delay:.2s;} .rd3{transition-delay:.3s;}
+
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr;padding:90px 24px 60px;gap:40px;}
+    .hero-right{display:none;}
+    nav{padding:0 20px;}
+    .feat-grid,.showcase-grid,.rev-grid{grid-template-columns:1fr;gap:12px;}
+    .feat:first-child,.feat:last-child{border-radius:14px;}
+    .rides-layout{grid-template-columns:1fr;}
+    .ratings-band{flex-direction:column;padding:28px 24px;gap:20px;}
+    .r-nums{border-left:none;border-top:1px solid var(--border);padding:16px 0 0;flex-direction:row;}
+    .cta-box{flex-direction:column;padding:36px 24px;}
+    .foot-grid{grid-template-columns:1fr;gap:26px;}
+    .foot-bottom{flex-direction:column;gap:12px;}
+    .sec-outer,.rides-inner,.cta-outer,footer{padding-left:24px;padding-right:24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-ambient"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="em-logo">
+    <div class="bars"><span></span><span></span><span></span></div>
+    <div class="ml">M</div>
+  </div>
+  <div class="nav-r">
+    <div class="nav-ib">🔍</div>
+    <div class="nav-ib">🔔</div>
+    <div class="nav-ib">💬</div>
+    <a href="#download" class="nav-cta">Download Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div style="max-width:1200px;margin:0 auto;">
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">
+      <div class="dot"></div>
+      Now live on <span>iOS &amp; Android</span>
+    </div>
+    <h1 class="hero-h1">
+      Ride.<br>Connect.<br><span class="emy">Go live.</span>
+      <span class="sub">Market · Rides · Dealers · Garage · Social</span>
+    </h1>
+    <p class="hero-p">
+      Track rides with GPS. Buy and sell bikes, parts &amp; gear.
+      Manage dealer jobs. Go live on a ride.
+      <b>EM is the all-in-one app for the motorcycle world.</b>
+    </p>
+    <div class="store-row" id="download">
+      <a href="#" class="store-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        <div class="sbt"><span class="sbl">Download on the</span><span class="sbn">App Store</span></div>
+      </a>
+      <a href="#" class="store-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.28.15.6.19.94.1l12.09-6.98-2.55-2.55-10.48 9.43zm-1.15-1.1c-.02-.08-.03-.18-.03-.28V1.62c0-.1.01-.2.03-.28l11.15 11.16-11.15 11.16zM20.04 11.5L17.47 10l-2.77 2.77 2.77 2.78 2.6-1.5c.74-.43.74-1.13-.03-1.55zm-16.86-9.4l10.47 9.45-2.55-2.55L4.12.53c-.34-.1-.66-.05-.94.1v-.53z"/></svg>
+        <div class="sbt"><span class="sbl">Get it on</span><span class="sbn">Google Play</span></div>
+      </a>
+    </div>
+    <div class="tag-row">
+      <div class="tag on">Rides</div>
+      <div class="tag">Garage</div>
+      <div class="tag">Photos</div>
+      <div class="tag">Market</div>
+      <div class="tag">Social</div>
+    </div>
+  </div>
+
+  <!-- PHONE — Profile / Rides screen -->
+  <div class="hero-right">
+    <div class="phone-float">
+      <div class="phone-halo"></div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-inner">
+          <div class="p-nav">
+            <div class="p-logo">
+              <div class="pb"><span></span><span></span><span></span></div>
+              <div class="pm">M</div>
+            </div>
+            <div class="p-nav-icons">
+              <div class="p-ni">🔍</div>
+              <div class="p-ni">🔔</div>
+              <div class="p-ni">💬</div>
+              <div class="p-ni" style="font-size:7px;color:var(--light);background:var(--card2);width:auto;padding:0 5px;font-weight:700;">US EN</div>
+            </div>
+          </div>
+
+          <!-- Cover photo area -->
+          <div class="p-cover">
+            <span class="p-cover-img">🏍️</span>
+            <div class="p-cover-overlay"></div>
+          </div>
+
+          <!-- Profile row -->
+          <div class="p-profile-row">
+            <div class="p-avatar">
+              ?
+              <div class="p-cam">📷</div>
+            </div>
+            <div class="p-badges">
+              <div class="p-badge rookie">🌱 Rookie</div>
+              <div class="p-badge rider">🚗 Rider</div>
+            </div>
+            <div class="p-gear">⚙️</div>
+          </div>
+
+          <!-- Stats -->
+          <div class="p-stats-row">
+            <div class="p-stat-item"><div class="p-stat-v">0</div><div class="p-stat-l">Followers</div></div>
+            <div class="p-stat-item"><div class="p-stat-v">0</div><div class="p-stat-l">Following</div></div>
+            <div class="p-stat-item"><div class="p-stat-v yl">0</div><div class="p-stat-l">Miles</div></div>
+            <div class="p-stat-item"><div class="p-stat-v">0</div><div class="p-stat-l">Rides</div></div>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="p-action-row">
+            <div class="p-act gopro">📷 GoPro</div>
+            <div class="p-act liverride">🏍️ LiveRIDE</div>
+            <div class="p-act golive"><div class="live-dot"></div> GO LIVE</div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="p-tabs">
+            <div class="p-tab on">Rides</div>
+            <div class="p-tab">Garage</div>
+            <div class="p-tab">Photos</div>
+            <div class="p-tab">Market</div>
+            <div class="p-tab">Social</div>
+          </div>
+
+          <!-- Rides chart -->
+          <div class="p-chart">
+            <div class="p-chart-top">
+              <div class="p-chart-title">📊 Rides</div>
+              <div class="p-chart-sub">Last 12 Weeks: 0 Rides | 0mi</div>
+            </div>
+            <div class="p-bar-row">
+              <div class="p-bar" style="height:60%"></div>
+              <div class="p-bar tall" style="height:100%"></div>
+              <div class="p-bar" style="height:40%"></div>
+              <div class="p-bar" style="height:70%"></div>
+              <div class="p-bar" style="height:30%"></div>
+              <div class="p-bar tall" style="height:85%"></div>
+              <div class="p-bar" style="height:50%"></div>
+              <div class="p-bar" style="height:45%"></div>
+              <div class="p-bar tall" style="height:90%"></div>
+              <div class="p-bar" style="height:35%"></div>
+              <div class="p-bar" style="height:55%"></div>
+              <div class="p-bar tall" style="height:75%"></div>
+            </div>
+          </div>
+
+          <!-- Bottom nav: Home · Rides · Dealers · Market · Garage · Profile -->
+          <div class="p-bnav">
+            <div class="p-bnav-i"><div class="ico">🏠</div>Home</div>
+            <div class="p-bnav-i on">
+              <div class="bnav-bg"><div class="ico">🏍️</div></div>
+              Rides
+            </div>
+            <div class="p-bnav-i"><div class="ico">🏪</div>Dealers</div>
+            <div class="p-bnav-i"><div class="ico">🛒</div>Market</div>
+            <div class="p-bnav-i"><div class="ico">🔑</div>Garage</div>
+            <div class="p-bnav-i"><div class="ico">👤</div>Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FEATURES -->
+<section class="feat-sec">
+  <div class="sec-outer">
+    <div class="feat-intro r0">
+      <div class="label-tag">What's Inside</div>
+      <h2 class="sh">Six screens.<br><em>One world.</em></h2>
+      <p>EM covers everything — from tracking your ride live to managing your dealer business, all in one clean dark app.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat r0">
+        <div class="feat-ib">🗺️</div>
+        <div class="feat-n">01</div>
+        <div class="feat-t">Rides &amp; Navigation</div>
+        <p class="feat-d">GPS-tracked rides with live maps and Start Navigation. Create group rides, browse Featured routes, and review your full History. GoPro integration and GO LIVE to stream your ride in real time.</p>
+      </div>
+      <div class="feat r0 rd1">
+        <div class="feat-ib">🛒</div>
+        <div class="feat-n">02</div>
+        <div class="feat-t">Market</div>
+        <p class="feat-d">Buy and sell bikes, parts, gear, and accessories. Filter by category, message sellers directly, and discover Dealer listings — all inside the app with verified profiles.</p>
+      </div>
+      <div class="feat r0 rd2">
+        <div class="feat-ib">🔧</div>
+        <div class="feat-n">03</div>
+        <div class="feat-t">Dealers &amp; Jobs</div>
+        <p class="feat-d">Full dealer storefronts with Motos, Parts, Workshop, Promos, and Riders tabs. Manage jobs and appointments end-to-end — oil changes, repairs, tune-ups — with status tracking and pricing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RIDES + MAP SECTION -->
+<section class="rides-sec">
+  <div class="rides-inner">
+    <div class="r0">
+      <div class="label-tag">Live Navigation</div>
+      <h2 class="sh">Track every mile.<br><em>Go live. Go anywhere.</em></h2>
+    </div>
+    <div class="rides-layout">
+
+      <!-- Left: Rides screen + Profile screen stacked -->
+      <div class="rides-phone-wrap r0">
+        <!-- Rides screen -->
+        <div class="rides-screen">
+          <div class="rs-top">
+            <div class="rs-title">Rides</div>
+            <div class="rs-create-btn">+ Create</div>
+          </div>
+          <div class="rs-rider-row">
+            <div class="rs-rider">
+              <div class="rs-rider-av" style="display:flex;align-items:center;justify-content:center;font-size:16px;">🏍️</div>
+              <div class="rs-rider-name">VVike CNds87</div>
+            </div>
+            <div class="rs-change">Change</div>
+          </div>
+          <div class="rs-nav-btn">
+            ▲ Start Navigation
+          </div>
+          <div class="rs-tabs">
+            <div class="rs-tab off">👥 Group</div>
+            <div class="rs-tab on">⭐ Featured</div>
+            <div class="rs-tab off">🕐 History</div>
+            <div class="rs-tab off">🅿️ Parking</div>
+          </div>
+          <div class="rs-empty">
+            <div class="rs-empty-ico">🏍️</div>
+            <div class="rs-empty-t">No featured rides yet</div>
+            <div class="rs-empty-s" style="color:var(--mid);">Your created rides will show here until more riders join</div>
+          </div>
+        </div>
+
+        <!-- Profile screen -->
+        <div class="profile-screen">
+          <div class="ps-cover">🏍️</div>
+          <div class="ps-profile-info">
+            <div class="ps-av">🏍️</div>
+            <div class="ps-badges">
+              <div class="ps-badge g">🌱 Rookie</div>
+              <div class="ps-badge b">🚗 Rider</div>
+            </div>
+          </div>
+          <div class="ps-name">COrtega</div>
+          <div class="ps-stats-row">
+            <div class="ps-st"><div class="ps-stv">3</div><div class="ps-stl">Followers</div></div>
+            <div class="ps-st"><div class="ps-stv">9</div><div class="ps-stl">Following</div></div>
+            <div class="ps-st"><div class="ps-stv y">0</div><div class="ps-stl">Miles</div></div>
+            <div class="ps-st"><div class="ps-stv">0</div><div class="ps-stl">Rides</div></div>
+          </div>
+          <div class="track-btn">🏍️ TRACK RIDE</div>
+          <div class="ps-photo-grid">
+            <div class="ps-photo" style="background:#1a2010;">🏍️</div>
+            <div class="ps-photo" style="background:#1a1a10;">🍽️</div>
+            <div class="ps-photo" style="background:#101010;">📱</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: live map panel -->
+      <div class="map-panel r0 rd1">
+        <div class="map-header">
+          <div class="map-title">Live Map</div>
+          <div class="map-live-badge"><div class="map-live-dot"></div> LIVE TRACKING</div>
+        </div>
+
+        <div class="map-canvas">
+          <div class="map-grid"></div>
+          <div class="map-roads">
+            <svg viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Road network -->
+              <path d="M0,140 C60,140 80,140 120,140" stroke="#2a3520" stroke-width="10" fill="none"/>
+              <path d="M120,140 C160,140 180,100 220,80 C260,60 300,70 340,60 C360,55 380,50 400,45" stroke="#2a3520" stroke-width="10" fill="none"/>
+              <path d="M0,200 C50,200 80,190 120,170 C160,150 180,140 220,140" stroke="#2a3520" stroke-width="8" fill="none"/>
+              <path d="M220,140 C260,140 300,150 340,160 C370,168 390,175 400,180" stroke="#2a3520" stroke-width="8" fill="none"/>
+              <path d="M200,0 C200,40 200,80 200,120 C200,140 210,140 220,140" stroke="#2a3520" stroke-width="7" fill="none"/>
+              <path d="M220,140 C220,160 220,200 220,240 C220,260 220,270 220,280" stroke="#2a3520" stroke-width="7" fill="none"/>
+              <!-- Ridden route highlight -->
+              <path d="M20,140 C60,140 90,140 120,140 C160,140 180,100 220,80 C255,63 295,70 330,62" stroke="rgba(245,196,0,.5)" stroke-width="14" stroke-linecap="round" fill="none"/>
+              <path d="M20,140 C60,140 90,140 120,140 C160,140 180,100 220,80 C255,63 295,70 330,62" stroke="#f5c400" stroke-width="3" stroke-linecap="round" fill="none" stroke-dasharray="0"/>
+              <!-- Start point -->
+              <circle cx="20" cy="140" r="6" fill="rgba(245,196,0,.4)"/>
+              <circle cx="20" cy="140" r="3" fill="#f5c400"/>
+            </svg>
+          </div>
+          <div class="map-rider-dot"></div>
+        </div>
+
+        <div class="map-stats-row">
+          <div class="map-stat"><div class="map-stat-v">47.3</div><div class="map-stat-l">Miles</div></div>
+          <div class="map-stat"><div class="map-stat-v">1:24</div><div class="map-stat-l">Time</div></div>
+          <div class="map-stat"><div class="map-stat-v">68</div><div class="map-stat-l">MPH Avg</div></div>
+          <div class="map-stat"><div class="map-stat-v">94</div><div class="map-stat-l">MPH Top</div></div>
+        </div>
+
+        <div class="map-action-row">
+          <div class="map-btn-main">▲ Start Navigation</div>
+          <div class="map-btn-sec">⭐ Featured</div>
+          <div class="map-btn-sec">🅿️ Parking</div>
+        </div>
+
+        <!-- GoLive / LiveRIDE strip -->
+        <div style="display:flex;gap:8px;margin:0 20px 20px;">
+          <div style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:11px 14px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:13px;">📷</span>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--light);">GoPro</div>
+              <div style="font-size:9px;color:var(--mid);">Connect your camera</div>
+            </div>
+          </div>
+          <div style="flex:1;background:var(--card2);border:1px solid rgba(245,196,0,.25);border-radius:9px;padding:11px 14px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:13px;">🏍️</span>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--y);">LiveRIDE</div>
+              <div style="font-size:9px;color:var(--mid);">Share your ride live</div>
+            </div>
+          </div>
+          <div style="flex:1;background:rgba(255,79,79,.08);border:1px solid rgba(255,79,79,.3);border-radius:9px;padding:11px 14px;display:flex;align-items:center;gap:8px;">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1s ease-in-out infinite;flex-shrink:0;"></div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--red);">GO LIVE</div>
+              <div style="font-size:9px;color:var(--mid);">Stream right now</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN SHOWCASE -->
+<section class="showcase-sec">
+  <div class="sec-outer">
+    <div class="showcase-intro r0">
+      <div class="label-tag">App Screens</div>
+      <h2 class="sh">Everything <em>in one place</em></h2>
+    </div>
+    <div class="showcase-grid">
+      <!-- Market -->
+      <div class="sc r0">
+        <div class="sc-hd"><div class="sc-ht">Market</div><div class="sc-badge">Riders + Dealers</div></div>
+        <div class="sc-body">
+          <div class="mini-filters">
+            <div class="mf on">All</div><div class="mf off">Bikes</div><div class="mf off">Parts</div><div class="mf off">Gear</div><div class="mf off">Accessories</div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-card"><div class="mini-img">🛢️</div><div class="mini-body"><div class="mini-price">$9</div><div class="mini-name">Oil Change Tuesdays</div></div></div>
+            <div class="mini-card"><div class="mini-img" style="background:#1a2010;">🏁</div><div class="mini-body"><div class="mini-new">New</div><div class="mini-price">$99</div><div class="mini-name">Race Shirt</div></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Jobs -->
+      <div class="sc r0 rd1">
+        <div class="sc-hd"><div class="sc-ht">Jobs</div><div class="sc-badge">Dealers</div></div>
+        <div class="sc-body">
+          <div class="jobs-sts">
+            <div class="jst"><div class="jst-v">11</div><div class="jst-l">All Jobs</div><div class="jst-bar"><div class="jst-fill" style="width:100%"></div></div></div>
+            <div class="jst" style=""><div class="jst-v" style="color:var(--mid)">2</div><div class="jst-l">Pending</div><div class="jst-bar"><div class="jst-fill" style="width:18%;background:var(--mid)"></div></div></div>
+            <div class="jst g"><div class="jst-v">4</div><div class="jst-l">Active</div><div class="jst-bar"><div class="jst-fill" style="width:36%"></div></div></div>
+            <div class="jst b"><div class="jst-v">1</div><div class="jst-l">Done</div><div class="jst-bar"><div class="jst-fill" style="width:9%"></div></div></div>
+          </div>
+          <div class="jc">
+            <div class="jc-top"><div class="jc-name">🔧 Oil Change</div><div class="jc-needed">Needed</div></div>
+            <div class="jc-row">👤 Jhonny Martinez</div>
+            <div class="jc-row" style="display:flex;justify-content:space-between;margin-top:4px;"><span>Feb 2026</span><span class="jc-price">$12.99</span></div>
+          </div>
+        </div>
+      </div>
+      <!-- Storefront -->
+      <div class="sc r0 rd2">
+        <div class="sc-hd"><div class="sc-ht">Storefront</div><div class="sc-badge">Dealer Profile</div></div>
+        <div class="sc-body">
+          <div class="sf-vb"><span>🏪 View Your Storefront</span><span class="sf-arrow">›</span></div>
+          <div class="sf-tabs-wrap">
+            <div class="sf-tb off">🏢 Company</div>
+            <div class="sf-tb off">👤 Rep</div>
+            <div class="sf-tb on">🏍️ Motos</div>
+            <div class="sf-tb off">🔩 Parts</div>
+            <div class="sf-tb off">👟 Access.</div>
+            <div class="sf-tb off">🔧 Workshop</div>
+            <div class="sf-tb off">🏷️ Promos</div>
+            <div class="sf-tb off">🤝 Riders</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RATINGS -->
+<section class="ratings-sec">
+  <div class="sec-outer">
+    <div class="r0" style="margin-bottom:36px;">
+      <div class="label-tag">Community</div>
+      <h2 class="sh">Riders &amp; dealers<br><em>love it</em></h2>
+    </div>
+    <div class="ratings-band r0">
+      <div class="r-big">4.8</div>
+      <div class="r-bars">
+        <div class="r-stars">★★★★★</div>
+        <div class="r-row"><span class="r-lbl">5★</span><div class="r-track"><div class="r-fill" style="width:82%"></div></div></div>
+        <div class="r-row"><span class="r-lbl">4★</span><div class="r-track"><div class="r-fill" style="width:11%;opacity:.5"></div></div></div>
+        <div class="r-row"><span class="r-lbl">3★</span><div class="r-track"><div class="r-fill" style="width:5%;opacity:.35"></div></div></div>
+        <div class="r-row"><span class="r-lbl">2★</span><div class="r-track"><div class="r-fill" style="width:1%;opacity:.25"></div></div></div>
+        <div class="r-row"><span class="r-lbl">1★</span><div class="r-track"><div class="r-fill" style="width:1%;opacity:.15"></div></div></div>
+        <div class="r-count">3,200+ ratings · iOS &amp; Android</div>
+      </div>
+      <div class="r-nums">
+        <div><div class="r-sv">50K+</div><div class="r-sl">Users</div></div>
+        <div><div class="r-sv">Free</div><div class="r-sl">Always</div></div>
+      </div>
+    </div>
+    <div class="rev-grid">
+      <div class="rev r0">
+        <div class="rev-badge">App Store</div>
+        <div class="rev-stars">★★★★★</div>
+        <p class="rev-q">"The LiveRIDE feature is insane. I streamed my whole Overseas Highway run and had followers watching live. Nothing else does this for moto."</p>
+        <div class="rev-div"></div>
+        <div class="rev-author"><div class="rev-av" style="background:var(--y);">MR</div><div><div class="rev-name">Marco R.</div><div class="rev-meta">Honda CB500F · Miami, FL</div></div></div>
+      </div>
+      <div class="rev r0 rd1">
+        <div class="rev-badge">Google Play</div>
+        <div class="rev-stars">★★★★★</div>
+        <p class="rev-q">"As a dealer, the Jobs dashboard changed how I run my shop. Tracking oil changes, tail lights, and tune-ups in one place is exactly what I needed."</p>
+        <div class="rev-div"></div>
+        <div class="rev-author"><div class="rev-av" style="background:var(--green);">XM</div><div><div class="rev-name">XAX Motors</div><div class="rev-meta">Local Dealer · Miami, FL</div></div></div>
+      </div>
+      <div class="rev r0 rd2">
+        <div class="rev-badge">App Store</div>
+        <div class="rev-stars">★★★★★</div>
+        <p class="rev-q">"I track every ride, have my Garage, my Photos, and my Market listings all in one app. The ride history chart is really slick — clean, dark, fast."</p>
+        <div class="rev-div"></div>
+        <div class="rev-author"><div class="rev-av" style="background:var(--blue);">CO</div><div><div class="rev-name">C. Ortega</div><div class="rev-meta">Rider · Miami, FL</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-outer">
+  <div class="cta-box r0">
+    <div class="cta-l">
+      <h2 class="cta-h">Your ride.<br>Your market.<br><span>Your EM.</span></h2>
+      <p class="cta-sub">Free to download. No subscriptions. Built for real riders.</p>
+    </div>
+    <div class="cta-r">
+      <a href="#download" class="cta-p">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        iOS Download
+      </a>
+      <a href="#download" class="cta-s">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.28.15.6.19.94.1l12.09-6.98-2.55-2.55-10.48 9.43zm-1.15-1.1c-.02-.08-.03-.18-.03-.28V1.62c0-.1.01-.2.03-.28l11.15 11.16-11.15 11.16zM20.04 11.5L17.47 10l-2.77 2.77 2.77 2.78 2.6-1.5c.74-.43.74-1.13-.03-1.55zm-16.86-9.4l10.47 9.45-2.55-2.55L4.12.53c-.34-.1-.66-.05-.94.1v-.53z"/></svg>
+        Android Download
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="f-logo-w">
+        <div class="em-logo" style="transform:scale(1.25);transform-origin:left;">
+          <div class="bars"><span></span><span></span><span></span></div>
+          <div class="ml">M</div>
+        </div>
+      </div>
+      <p class="f-tag">The all-in-one app for the motorcycle world. Rides, Market, Dealers, Garage, and Social — all in one place. Built in Miami, FL 🏍️</p>
+    </div>
+    <div>
+      <div class="f-h">App</div>
+      <ul class="f-links">
+        <li><a href="#">Rides &amp; Navigation</a></li>
+        <li><a href="#">Market</a></li>
+        <li><a href="#">Dealers</a></li>
+        <li><a href="#">Garage</a></li>
+        <li><a href="#">Social &amp; Photos</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="f-h">Support</div>
+      <ul class="f-links">
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2025 EM. All rights reserved.</span>
+    <div class="f-store-row">
+      <a href="#" class="fsb"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>App Store</a>
+      <a href="#" class="fsb"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.28.15.6.19.94.1l12.09-6.98-2.55-2.55-10.48 9.43zm-1.15-1.1c-.02-.08-.03-.18-.03-.28V1.62c0-.1.01-.2.03-.28l11.15 11.16-11.15 11.16zM20.04 11.5L17.47 10l-2.77 2.77 2.77 2.78 2.6-1.5c.74-.43.74-1.13-.03-1.55zm-16.86-9.4l10.47 9.45-2.55-2.55L4.12.53c-.34-.1-.66-.05-.94.1v-.53z"/></svg>Google Play</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('in'); }), {threshold:.1});
+  document.querySelectorAll('.r0').forEach(el => obs.observe(el));
+  window.addEventListener('load', () => {
+    ['.hero-left','.hero-right'].forEach((s,i) => {
+      const el = document.querySelector(s);
+      if(!el) return;
+      el.style.cssText=`opacity:0;transform:translateY(20px);transition:opacity ${.8+i*.15}s ease ${i*.18}s,transform ${.8+i*.15}s ease ${i*.18}s`;
+      setTimeout(()=>{el.style.opacity='1';el.style.transform='none';},60);
+    });
+  });
+</script>
+</body>
+</html>
